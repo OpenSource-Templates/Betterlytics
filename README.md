@@ -6,7 +6,7 @@ Betterlytics is a privacy-first, cookieless Google Analytics alternative. A trac
 
 ## About Hosting Betterlytics
 
-Hosting Betterlytics means running three containers on Railway’s private network: a public app (nginx + Next.js dashboard + ingestion backend), Postgres for accounts and site config, and ClickHouse for high-volume events. Railway terminates TLS, so the app speaks HTTP internally (`HTTP_SCHEME=http`, `FORCE_HTTP_SCHEME=https`). You attach two volumes — Postgres at `/var/lib/postgresql/data` and ClickHouse at `/var/lib/clickhouse` — set one shared `SECRET_BASE` on all three services plus `DOMAIN` on the app, and let the entrypoint wait for both databases, run migrations, then start supervisord. First boot can take a few minutes. After that, add a site in the UI and drop `/analytics.js` on your pages.
+Hosting Betterlytics means running three containers on Railway’s private network: a public app (nginx + Next.js dashboard + ingestion backend), Postgres for accounts and site config, and ClickHouse for high-volume events. Railway terminates TLS, so the app speaks HTTP internally (`HTTP_SCHEME=http`, `FORCE_HTTP_SCHEME=https`). You attach two volumes — Postgres at `/var/lib/postgresql` and ClickHouse at `/var/lib/clickhouse` — set one shared `SECRET_BASE` on all three services plus `DOMAIN` on the app, and let the entrypoint wait for both databases, run migrations, then start supervisord. First boot can take a few minutes. After that, add a site in the UI and drop `/analytics.js` on your pages.
 
 ## Common Use Cases
 
@@ -53,7 +53,7 @@ clickhouse/
 
 | Service | Role | Root Directory | Volume | Memory | Public |
 | --- | --- | --- | --- | --- | --- |
-| **postgres** | Dashboard database | `postgres` | `/var/lib/postgresql/data` | 1 GB –2 GB | No |
+| **postgres** | Dashboard database | `postgres` | `/var/lib/postgresql` | 1 GB –2 GB | No |
 | **clickhouse** | Analytics events | `clickhouse` | `/var/lib/clickhouse` | 2 GB – 4 GB | No |
 | **betterlytics** | Dashboard + tracker | `betterlytics` | *None* | 512 MB floor, 1 GB better | Yes |
 
@@ -63,7 +63,7 @@ Attach **before the first successful start**. Skip this and init lands on epheme
 
 | Service | Mount path | What is stored | Start size |
 | --- | --- | --- | --- |
-| **postgres** | `/var/lib/postgresql/data` | Accounts, sites, settings, sessions. `PGDATA` is already this path. | 1 GB |
+| **postgres** | `/var/lib/postgresql` | Accounts, sites, settings, sessions. `PGDATA` is already this path. | 1 GB |
 | **clickhouse** | `/var/lib/clickhouse` | All pageviews/events, tables, SQL users (`admin` / `backend` / `dashboard`). | 5 GB (20 GB+ as traffic grows) |
 | **betterlytics** | *do not mount anything* | Stateless. Railway terminates TLS. | — |
 
